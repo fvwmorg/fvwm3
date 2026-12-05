@@ -2411,7 +2411,7 @@ void CMD_DesktopConfiguration(F_CMD_ARGS)
 update:
 	initPanFrames(NULL);
 	raisePanFrames();
-	ewmh_SetWorkArea(m);
+	EWMH_SetNumberOfDesktops(m);
 
 	for (t = Scr.FvwmRoot.next; t; t = t->next)
 		update_fvwm_monitor(t);

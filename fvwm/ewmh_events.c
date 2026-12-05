@@ -147,12 +147,12 @@ int ewmh_NumberOfDesktops(
 
 	/* not a lot of sinification for fvwm */
 	RB_FOREACH(m, monitors, &monitor_q) {
-		EWMH_SetNumberOfDesktops(m);
-
 		if (d > 0 &&
 		    (d <= m->ewmhc.MaxDesktops || m->ewmhc.MaxDesktops == 0))
 		{
 			m->ewmhc.NumberOfDesktops = d;
+			m->ewmhc.NeedsToCheckDesk = True;
+			EWMH_SetNumberOfDesktops(m);
 		}
 		else
 		{
