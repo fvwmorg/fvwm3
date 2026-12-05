@@ -89,6 +89,11 @@ typedef struct kst_item
 Atom XA_UTF8_STRING = None;
 KstItem *ewmh_KstWinList = NULL;
 
+/* These properties belong to the root window, not to individual monitors.
+ * Keep the advertised count separate from each monitor's configured minimum.
+ */
+static long published_desktop_count = 0;
+
 /*
  * The ewmh atoms lists
  */
@@ -580,11 +585,19 @@ void EWMH_SetNumberOfDesktops(struct monitor *m)
 		m->ewmhc.CurrentNumberOfDesktops = m->virtual_scr.CurrentDesk + 1;
 	}
 
+	m->ewmhc.CurrentNumberOfDesktops =
+		max(1, m->ewmhc.CurrentNumberOfDesktops);
 	val = (long)m->ewmhc.CurrentNumberOfDesktops;
-	ewmh_ChangeProperty(Scr.Root, "_NET_NUMBER_OF_DESKTOPS",
-			    EWMH_ATOM_LIST_CLIENT_ROOT,
-			    (unsigned char *)&val, 1);
-	ewmh_SetWorkArea(m);
+	if (val != published_desktop_count)
+	{
+		ewmh_ChangeProperty(Scr.Root, "_NET_NUMBER_OF_DESKTOPS",
+			EWMH_ATOM_LIST_CLIENT_ROOT, (unsigned char *)&val, 1);
+		published_desktop_count = val;
+	}
+	if (m->Desktops != NULL)
+	{
+		ewmh_ComputeAndSetWorkArea(m);
+	}
 
 	return;
 }
@@ -986,23 +999,48 @@ void EWMH_SetClientListStacking(struct monitor *m)
 void ewmh_SetWorkArea(struct monitor *m)
 {
 	struct monitor	*m_global = monitor_get_global();
-	long val[256][4]; /* no more than 256 desktops */
-	int i = 0;
+	static long last_count = 0;
+	static long last_area[4];
+	long area[4];
+	long (*val)[4];
+	long i;
 
-	if (m->Desktops == NULL)
+	if (m->Desktops == NULL || published_desktop_count == 0)
 		return;
 
-	while(i < m->ewmhc.NumberOfDesktops && i < 256)
+	area[0] = m_global->si->x;
+	area[1] = m_global->si->y;
+	area[2] = m_global->si->w;
+	area[3] = m_global->si->h;
+	/* Preserve the global-screen policy for multiple monitors.  On a
+	 * single monitor, the computed work area also accounts for struts.
+	 */
+	if (monitor_get_count() == 1 && !(m->flags & MONITOR_DISABLED) &&
+	    m->Desktops->ewmh_working_area.width > 0 &&
+	    m->Desktops->ewmh_working_area.height > 0)
 	{
-		val[i][0] = m_global->si->x;
-		val[i][1] = m_global->si->y;
-		val[i][2] = m_global->si->w;
-		val[i][3] = m_global->si->h;
-		i++;
+		area[0] = m->si->x + m->Desktops->ewmh_working_area.x;
+		area[1] = m->si->y + m->Desktops->ewmh_working_area.y;
+		area[2] = m->Desktops->ewmh_working_area.width;
+		area[3] = m->Desktops->ewmh_working_area.height;
+	}
+	if (last_count == published_desktop_count &&
+	    memcmp(last_area, area, sizeof(area)) == 0)
+	{
+		return;
+	}
+
+	val = fxcalloc(published_desktop_count, sizeof(*val));
+	for (i = 0; i < published_desktop_count; i++)
+	{
+		memcpy(val[i], area, sizeof(area));
 	}
 	ewmh_ChangeProperty(
 		Scr.Root, "_NET_WORKAREA", EWMH_ATOM_LIST_FVWM_ROOT,
-		(unsigned char *)&val, i*4);
+		(unsigned char *)val, published_desktop_count * 4);
+	free(val);
+	last_count = published_desktop_count;
+	memcpy(last_area, area, sizeof(area));
 }
 
 void ewmh_ComputeAndSetWorkArea(struct monitor *m)
@@ -1036,10 +1074,6 @@ void ewmh_ComputeAndSetWorkArea(struct monitor *m)
 	width =  m->si->w - (left + right);
 	height = m->si->h - (top + bottom);
 
-	if (Scr.bo.do_debug_randr)
-	{
-	}
-
 	if (
 		m->Desktops->ewmh_working_area.x != x ||
 		m->Desktops->ewmh_working_area.y != y ||
@@ -1059,6 +1093,7 @@ void ewmh_ComputeAndSetWorkArea(struct monitor *m)
 			    left, right, top, bottom, x, y, width, height);
 		}
 	}
+	ewmh_SetWorkArea(m);
 
 	return;
 }

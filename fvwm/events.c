@@ -1833,6 +1833,14 @@ static void monitor_update_ewmh(void)
 	for (t = Scr.FvwmRoot.next; t; t = t->next) {
 		update_fvwm_monitor(t);
 	}
+	/* Refresh root properties after output geometry and window assignments
+	 * have settled, even when the desktop count has not changed.
+	 */
+	m = monitor_get_current();
+	if (m != NULL)
+	{
+		EWMH_SetNumberOfDesktops(m);
+	}
 }
 
 static void
