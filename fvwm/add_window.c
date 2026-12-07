@@ -1738,6 +1738,11 @@ void setup_icon_font(
 			/* destroy_icon_font resets the IS_ICON_FONT_LOADED
 			 * flag */
 		}
+		else
+		{
+			fw->icon_font = Scr.DefaultFont;
+			SET_USING_DEFAULT_ICON_FONT(fw, 1);
+		}
 		return;
 	}
 	/* get rid of old font */
