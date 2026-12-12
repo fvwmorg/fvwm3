@@ -566,6 +566,17 @@ scan_screens(Display *dpy)
 		fvwm_debug(__func__, "get monitors failed\n");
 		exit(101);
 	}
+	/* RandR can temporarily report no active monitors when the last
+	 * output is switched off.  Keep the last usable monitor until an
+	 * output returns.
+	 */
+	if (n <= 0) {
+		RB_FOREACH(m, monitors, &monitor_q) {
+			m->emit = 0;
+		}
+		XRRFreeMonitors(rrm);
+		return;
+	}
 
 	/*
 	 * 1. Handle the case where we have no monitors at all.  This is going
