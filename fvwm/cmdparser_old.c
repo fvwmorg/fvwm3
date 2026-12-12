@@ -133,9 +133,8 @@ static int ocp_create_context(
 		int i;
 
 		dest_c->all_pos_args_string = all_pos_args_string;
-		for (
-			i = 0; i < CMDPARSER_NUM_POS_ARGS &&
-				pos_arg_tokens[i] != NULL; i++)
+		/* Empty arguments are NULL too, so copy every argument slot. */
+		for (i = 0; i < CMDPARSER_NUM_POS_ARGS; i++)
 		{
 			dest_c->pos_arg_tokens[i] = pos_arg_tokens[i];
 		}
