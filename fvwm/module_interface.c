@@ -518,14 +518,17 @@ void BroadcastMonitorList(fmodule *this)
 		 */
 		send_monitor_info(this);
 		BroadcastDesktopConfiguration(this);
-		goto out;
+		/* A configuration request must not broadcast page changes to
+		 * other modules.  An FvwmEvent handler may start another module,
+		 * whose configuration request would trigger the handler again.
+		 */
+		return;
 	}
 
 	while ((module = module_list_itr_next(&moditr)) != NULL) {
 		send_monitor_info(module);
 		BroadcastDesktopConfiguration(module);
 	}
-out:
 	/* Reissue the DesktopSize command here, rather than sending
 	 * down the DesktopSize -- we want FvwmPager in particular to
 	 * react to a M_NEW_PAGE event, which DesktopSize will do; and
