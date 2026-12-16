@@ -250,7 +250,29 @@ endif
 
 iconv_warning = false
 
-iconv = dependency('iconv', required: get_option('iconv'))
+# Dependency include paths can select GNU libiconv's header even when libc
+# provides iconv (for example, /usr/local/include on FreeBSD).  Check with
+# those paths before allowing Meson to select its builtin dependency.
+iconv_method = 'auto'
+if not get_option('iconv').disabled()
+    iconv_code = '''
+    #include <iconv.h>
+
+    int main(void) {
+        iconv_t cd = iconv_open("UTF-8", "UTF-8");
+        iconv(cd, 0, 0, 0, 0);
+        return iconv_close(cd);
+    }
+    '''
+    if not cc.links(
+        iconv_code,
+        dependencies: all_found_deps,
+        name: 'iconv in libc with dependency headers',
+    )
+        iconv_method = 'system'
+    endif
+endif
+iconv = dependency('iconv', method: iconv_method, required: get_option('iconv'))
 if iconv.found()
     conf.set10('HAVE_ICONV', true)
     all_found_deps += iconv
