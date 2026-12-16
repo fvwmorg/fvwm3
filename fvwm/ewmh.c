@@ -593,6 +593,7 @@ void EWMH_SetNumberOfDesktops(struct monitor *m)
 		ewmh_ChangeProperty(Scr.Root, "_NET_NUMBER_OF_DESKTOPS",
 			EWMH_ATOM_LIST_CLIENT_ROOT, (unsigned char *)&val, 1);
 		published_desktop_count = val;
+		EWMH_SetDesktopViewPort(m);
 	}
 	if (m->Desktops != NULL)
 	{
@@ -604,18 +605,23 @@ void EWMH_SetNumberOfDesktops(struct monitor *m)
 
 void EWMH_SetDesktopViewPort(struct monitor *m)
 {
-	long val[256][2]; /* no more than 256 desktops */
-	int i = 0;
+	long (*val)[2];
+	long i;
 
-	while(i < m->ewmhc.NumberOfDesktops && i < 256)
+	if (published_desktop_count == 0)
+		return;
+
+	/* Match the advertised count, including automatically added desks. */
+	val = fxcalloc(published_desktop_count, sizeof(*val));
+	for (i = 0; i < published_desktop_count; i++)
 	{
 		val[i][0] = m->virtual_scr.Vx;
 		val[i][1] = m->virtual_scr.Vy;
-		i++;
 	}
 	ewmh_ChangeProperty(
 		Scr.Root, "_NET_DESKTOP_VIEWPORT", EWMH_ATOM_LIST_CLIENT_ROOT,
-		(unsigned char *)&val, i*2);
+		(unsigned char *)val, published_desktop_count * 2);
+	free(val);
 
 	return;
 }
