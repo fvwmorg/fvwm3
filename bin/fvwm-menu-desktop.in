@@ -119,7 +119,7 @@ class BaseIconScaleTool(object):
         self.filename = filename
 
     def _do_check(self):
-        sys.stderr.write('Cannot find ImageMagick binaries or PIL module. Skipping scaling icon %s\n' % filename)
+        sys.stderr.write('Cannot find ImageMagick binaries or PIL module. Skipping scaling icon %s\n' % self.filename)
         return True
 
     def check_size(self):
