@@ -1,5 +1,30 @@
 # Changelog
 
+## [1.1.6](https://github.com/fvwmorg/fvwm3/tree/1.1.6) (2026-12-20)
+
+## What's Changed
+### Other Changes
+* Fix EWMH number of desktops at fvwm (re-)start by @okraits in https://github.com/fvwmorg/fvwm3/pull/1326
+* FvwmEvent: correct MX_* message offset by @ThomasAdam in https://github.com/fvwmorg/fvwm3/pull/1329
+* bin/fvwm-menu-desktop.in: Escape submenu titles. by @pghvlaans in https://github.com/fvwmorg/fvwm3/pull/1342
+* menu: disabling fallback menu bindings by @ThomasAdam in https://github.com/fvwmorg/fvwm3/pull/1347
+* README: add explicit AI policy by @ThomasAdam in https://github.com/fvwmorg/fvwm3/pull/1348
+* FvwmButtons: fix clicks when mods are enabled by @ThomasAdam in https://github.com/fvwmorg/fvwm3/pull/1353
+* lib: fix PNG crash when loading broken PNGs by @ThomasAdam in https://github.com/fvwmorg/fvwm3/pull/1354
+* client-request: update monitor by @ThomasAdam in https://github.com/fvwmorg/fvwm3/pull/1355
+* README: remove reference to fvwmforums by @ThomasAdam in https://github.com/fvwmorg/fvwm3/pull/1356
+* lib: fix image loading without SVG support by @ThomasAdam in https://github.com/fvwmorg/fvwm3/pull/1357
+* ewmh: fix work-area publication by @ThomasAdam in https://github.com/fvwmorg/fvwm3/pull/1360
+* randr: rescan monitors for inactive counts by @ThomasAdam in https://github.com/fvwmorg/fvwm3/pull/1363
+* module: prevent monitor requests issuing page info by @ThomasAdam in https://github.com/fvwmorg/fvwm3/pull/1362
+* functions: preserve args after an empty argument by @ThomasAdam in https://github.com/fvwmorg/fvwm3/pull/1364
+* ewmh: publish viewports for every advertised desktop by @ThomasAdam in https://github.com/fvwmorg/fvwm3/pull/1366
+* build: fix iconv linking with GNU headers by @ThomasAdam in https://github.com/fvwmorg/fvwm3/pull/1365
+
+## New Contributors
+* @okraits made their first contribution in https://github.com/fvwmorg/fvwm3/pull/1326
+
+**Full Changelog**: https://github.com/fvwmorg/fvwm3/compare/1.1.5...1.1.6
 ## [1.1.5](https://github.com/fvwmorg/fvwm3/tree/1.1.5) (2026-06-27)
 
 ## What's Changed
