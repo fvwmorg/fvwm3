@@ -427,7 +427,7 @@ Standard output is a series Fvwm commands."""
         if desktop == '':
             # check if $XDG_MENU_PREFIX is set
             if not xdg_menu_prefix == '':
-                desktop = xdg_menu_prefix.replace('-', '').lower()
+                desktop = xdg_menu_prefix.lower()
         
         vprint("Parameters for creating menu list:")
         vprint(" XDG_MENU_PREFIX:  \'%s\'" %xdg_menu_prefix)
