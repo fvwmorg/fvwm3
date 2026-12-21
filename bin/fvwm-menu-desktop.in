@@ -723,7 +723,11 @@ def printmenu(name, icon, command):
     iconfile = ''
     if IconScaleTool.enable_icon:
         iconfile = geticonfile(icon) or getdefaulticonfile(command) or icon
-        if not (iconfile == '' or iconfile == None) and os.path.isfile(iconfile):
+        iconpath = iconfile
+        if iconfile and iconfile.endswith(':%ix%i' % (size, size)):
+            iconpath = iconfile.rsplit(':', 1)[0]
+
+        if iconfile and os.path.isfile(iconpath):
             iconfile = '%'+iconfile+'%'
         else:
             vprint(f"{iconfile} icon or default icon not found!")
