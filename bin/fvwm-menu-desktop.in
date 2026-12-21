@@ -95,8 +95,11 @@ import getopt
 import os.path
 import os
 import fnmatch
+import locale
 import time
 import shutil
+
+locale.setlocale(locale.LC_COLLATE, '')
 
 # Test for python-xdg
 try:
